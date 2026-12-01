@@ -308,10 +308,10 @@ final class HappyArtilleryIntegrationTest {
         String buildBytes = Files.readString(Path.of("build.gradle"));
 
         assertEquals("Happy Artillery", metadata.get("name").getAsString());
-        assertEquals("CC0-1.0", metadata.get("license").getAsString());
+        assertEquals("MIT", metadata.get("license").getAsString());
         String licenseSha256 = HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("LICENSE"))));
-        assertEquals("7abc65c185d25f94d129f580a8015025af33f09c9e44d9ba288889ab2d36855c",
+        assertEquals("98f340e5561c3bcf6ae17f6ebd5be1b5bc98ddbe49a666a0d02c8e6ff4a6d31b",
                 licenseSha256);
         assertFalse(metadata.get("description").getAsString().toLowerCase().contains("structural"));
         assertFalse(metadata.get("description").getAsString().toLowerCase().contains("no gameplay"));
