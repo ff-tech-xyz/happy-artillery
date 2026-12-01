@@ -1,5 +1,11 @@
 # Happy Artillery
 
+Free, open-source mods from PyreHaven, made for fun and released under MIT.
+
+Open source, MIT. · [PyreHaven](https://pyrehaven.xyz) · [Discord](https://discord.gg/tZ6Hx2ETA3) · [Modrinth](https://modrinth.com/mod/happy-artillery)
+
+A PyreHaven project by FF-Tech.
+
 Turn your Happy Ghast into flying artillery. Launch fireballs, make it scream, and try not to blow up your ride.
 
 Made for servers: install it on the server, and players can join without a client mod.
@@ -66,4 +72,4 @@ For **Minecraft 26.3**, use Happy Artillery **1.2.1.1**, **Fabric Loader 0.19.5+
 
 Built JARs are written to `build/libs/`.
 
-[CC0 1.0 Universal](LICENSE) · Made by OG Moo-cow / PyreHaven.
+[MIT](LICENSE) · Made by OG Moo-cow / PyreHaven.
