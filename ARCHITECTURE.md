@@ -132,8 +132,11 @@ happy-artillery/
 │       └── multiloader-loader.gradle
 │           # Feeds common sources and resources into each loader project.
 ├── tools/
-│   └── LinkCheck.java
-│       # Proves the merged jar only uses game code that exists in every supported version.
+│   ├── LinkCheck.java
+│   │   # Proves the merged jar only uses game code that exists in every supported version.
+│   └── server-smoke.py
+│       # Boots a real Fabric and NeoForge dedicated server for every supported version with the
+│       # merged jar, runs /ha reload and summons a Happy Ghast, then checks the log.
 ├── AGENTS.md
 │   # Repository routing, structure, commit, verification, and runtime rules.
 ├── ARCHITECTURE.md
