@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "${neoforge_loader_version_range}"
+license = "${license}"
+issueTrackerURL = "https://github.com/ff-tech-xyz/happy-artillery/issues"
+
+[[mixins]]
+config = "happy-artillery.mixins.json"
+
+[[mods]]
+modId = "${neoforge_mod_id}"
+version = "${version}"
+displayName = "${mod_name}"
+authors = "${mod_author}"
+displayURL = "https://pyrehaven.xyz"
+logoFile = "assets/happy-artillery/icon.png"
+# Server-side only: players without the mod can join a server that has it.
+displayTest = "IGNORE_SERVER_VERSION"
+description = """${description}"""
+
+[[dependencies.${neoforge_mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_min},)"
+side = "BOTH"
+
+[[dependencies.${neoforge_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${neoforge_minecraft_range}"
+side = "BOTH"
