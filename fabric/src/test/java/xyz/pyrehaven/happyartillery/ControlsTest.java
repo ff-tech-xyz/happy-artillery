@@ -1125,18 +1125,18 @@ final class ControlsTest {
     }
 
     private static void assertProjectileSelectionMixin(
-            String className, Type target, String methodName, int requiredRedirects) throws Exception {
+            String className, Type target, String methodName, int requiredWraps) throws Exception {
         ClassNode mixin = BytecodeTestSupport.classNode(className);
         assertEquals(List.of(target), annotationValue(
                 annotation(mixin.invisibleAnnotations, "Lorg/spongepowered/asm/mixin/Mixin;"), "value"));
         MethodNode handler = mixin.methods.stream().filter(candidate -> annotation(
                 candidate.visibleAnnotations,
-                "Lorg/spongepowered/asm/mixin/injection/Redirect;") != null)
+                "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;") != null)
                 .findFirst().orElseThrow();
         AnnotationNode redirect = annotation(handler.visibleAnnotations,
-                "Lorg/spongepowered/asm/mixin/injection/Redirect;");
+                "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;");
         assertEquals(List.of(methodName), annotationValue(redirect, "method"));
-        assertEquals(requiredRedirects, annotationValue(redirect, "require"));
+        assertEquals(requiredWraps, annotationValue(redirect, "require"));
         AnnotationNode at = (AnnotationNode)
                 ((List<?>) annotationValue(redirect, "at")).getFirst();
         assertEquals("INVOKE", annotationValue(at, "value"));

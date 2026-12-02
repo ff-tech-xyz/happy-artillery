@@ -100,7 +100,9 @@ def run(loader, mc, mod_jar, port):
         "/ha reload ran": "Happy Artillery config reloaded." in text,
         "ghast summoned": "Summoned new Happy Ghast" in text,
         "clean stop": p.returncode == 0,
-        "no mod errors": not re.search(r"(?i)(mixin apply failed|InvalidInjectionException|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IncompatibleClassChangeError|Exception in server tick loop|happy.?artillery.*(error|exception)|(error|exception).*happy.?artillery)", text),
+        # Lines about netty are NeoForge's own log noise on Linux (kqueue is a macOS library).
+        "no mod errors": not re.search(r"(?i)(mixin apply failed|MixinTransformerError|InvalidInjectionException|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IncompatibleClassChangeError|Exception in server tick loop|happy.?artillery.*(error|exception)|(error|exception).*happy.?artillery)",
+                                        "\n".join(l for l in text.splitlines() if "netty" not in l)),
     }
     exported = os.path.join(d, ".mixin.out", "class")
     missing = [c.rsplit("/", 1)[1] for c in HOOKED if not os.path.exists(os.path.join(exported, c + ".class"))]

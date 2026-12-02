@@ -62,7 +62,7 @@ happy-artillery/
 │       │       ├── BundleContentsMixin.java
 │       │       │   # Delegates bundle insertion eligibility to Controls before vanilla accepts a stack.
 │       │       ├── HeldProjectileMixin.java
-│       │       │   # Excludes marked controls from projectile-weapon held-ammunition selection.
+│       │       │   # Wraps the ammo test to exclude marked controls from projectile-weapon held-ammunition selection.
 │       │       └── PlayerProjectileMixin.java
 │       │           # Excludes marked controls from player-inventory ammunition selection while allowing
 │       │           # the search to continue to ordinary compatible ammunition.
