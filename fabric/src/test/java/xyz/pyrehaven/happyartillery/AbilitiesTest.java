@@ -1756,6 +1756,8 @@ final class AbilitiesTest {
         AABB bottomRider = new AABB(-0.4, -2.0, -0.4, 0.4, 0.0, 0.4);
         AABB occupied = ghast.minmax(topRider).minmax(bottomRider);
         AABB projectile = net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(0.0, 0.0, 0.0);
+        // The id lookup used in production (works on 26.1-26.3) gives the vanilla fireball box.
+        assertEquals(projectile, Abilities.fireballBounds());
         Vec3 mouth = Abilities.mouth(ghast, 0.0F);
         for (Vec3 aim : List.of(new Vec3(0.0, 0.0, 1.0), new Vec3(-1.0, 0.0, 0.0),
                 new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, -1.0, 0.0))) {

@@ -205,8 +205,11 @@ public final class Controls {
         access.removeTransient(inventory, stack -> Components.matches(stack, ownerId, rideId));
     }
 
-    public static void consumeDroppedControl(ItemStack droppedStack, ItemEntity returnedEntity) {
-        consumeDroppedControl(droppedStack, returnedEntity, ItemEntity::discard);
+    /** The returned entity holds the dropped stack itself, so its item carries any control marker. */
+    public static void consumeDroppedControl(ItemEntity returnedEntity) {
+        if (returnedEntity != null) {
+            consumeDroppedControl(returnedEntity.getItem(), returnedEntity, ItemEntity::discard);
+        }
     }
 
     static <T> void consumeDroppedControl(ItemStack droppedStack, T returnedEntity, DropAccess<T> access) {
@@ -235,7 +238,8 @@ public final class Controls {
         }
         List<ItemStack> sanitizedContents = new ArrayList<>();
         boolean changed = false;
-        for (ItemStack contained : contents.itemCopies().toList()) {
+        // items() exists in every supported version (itemCopies() is 26.3-only).
+        for (ItemStack contained : contents.items().stream().map(ItemStackTemplate::create).toList()) {
             if (Components.marker(contained).marker().isPresent()) {
                 changed = true;
                 continue;

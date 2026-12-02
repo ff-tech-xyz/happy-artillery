@@ -61,6 +61,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -844,6 +845,7 @@ final class ControlsTest {
 
         Controls.consumeDroppedControl(
                 fireControl(OWNER, RIDE), markedEntity, RecordingDrop::discard);
+        assertDoesNotThrow(() -> Controls.consumeDroppedControl(null));
         Controls.consumeDroppedControl(
                 new ItemStack(Items.DIAMOND), ordinaryEntity, RecordingDrop::discard);
 
@@ -1073,14 +1075,17 @@ final class ControlsTest {
         MethodNode dropHandler = injectedHandler(drop);
         AnnotationNode dropInject = annotation(dropHandler.visibleAnnotations,
                 "Lorg/spongepowered/asm/mixin/injection/Inject;");
+        // 26.3 spelling first, 26.1-26.2 spelling second; require = 1 counts across both.
         assertEquals(List.of("drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)"
+                        + "Lnet/minecraft/world/entity/item/ItemEntity;",
+                        "drop(Lnet/minecraft/world/item/ItemStack;ZZ)"
                         + "Lnet/minecraft/world/entity/item/ItemEntity;"),
                 annotationValue(dropInject, "method"));
         assertEquals(1, annotationValue(dropInject, "require"));
         assertEquals("RETURN", annotationValue((AnnotationNode)
                 ((List<?>) annotationValue(dropInject, "at")).getFirst(), "value"));
         assertSingleControlsCall(dropHandler, "consumeDroppedControl",
-                "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/item/ItemEntity;)V");
+                "(Lnet/minecraft/world/entity/item/ItemEntity;)V");
 
         ClassNode external = BytecodeTestSupport.classNode(
                 "xyz.pyrehaven.happyartillery.mixin.ExternalContainerMixin");

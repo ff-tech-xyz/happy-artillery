@@ -9,13 +9,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -725,6 +726,15 @@ public final class Abilities {
         }
     }
 
+    /**
+     * A vanilla fireball's spawn box. Looked up by id because the FIREBALL constant moved
+     * from EntityType (26.1) to EntityTypes (26.2+).
+     */
+    static AABB fireballBounds() {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("fireball"))
+                .getSpawnAABB(0.0, 0.0, 0.0);
+    }
+
     enum ServerPlayerFireAccess implements FireAccess<ServerPlayer, HappyGhast> {
         INSTANCE;
 
@@ -746,7 +756,7 @@ public final class Abilities {
             Optional<Launch> candidate = launch(
                     mouth(ghast.getBoundingBox(), faceYaw),
                     clampAimToFace(pilot.getViewVector(1.0F), faceYaw), occupiedBounds(ghast),
-                    EntityTypes.FIREBALL.getSpawnAABB(0.0, 0.0, 0.0));
+                    fireballBounds());
             if (candidate.isEmpty()) {
                 return false;
             }
@@ -836,7 +846,7 @@ public final class Abilities {
             ServerLevel level = (ServerLevel) ghast.level();
             Optional<Launch> candidate = launch(
                     ghast.getBoundingBox().getCenter(), direction, occupiedBounds(ghast),
-                    EntityTypes.FIREBALL.getSpawnAABB(0.0, 0.0, 0.0));
+                    fireballBounds());
             if (candidate.isEmpty()) {
                 return false;
             }

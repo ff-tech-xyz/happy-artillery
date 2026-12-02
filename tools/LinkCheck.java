@@ -28,6 +28,8 @@ import java.util.zip.ZipFile;
  *
  * Classes and methods annotated with a "VersionGated" annotation (any package) are skipped on
  * purpose: they only matter on some versions. Mixin hooks with require = 0 are optional too.
+ * A hook that lists several target methods (one spelling per version) is fine as long as at
+ * least one of them exists, because Mixin counts "require" across all listed targets.
  */
 public final class LinkCheck {
     record Member(String name, String desc) {}
@@ -276,6 +278,7 @@ public final class LinkCheck {
             if (el.value() instanceof AnnotationValue.OfArray arr)
                 for (var v : arr.values()) if (v instanceof AnnotationValue.OfAnnotation oa) ats.add(oa.annotation());
         }
+        List<String> missing = new ArrayList<>();
         for (String spec : methods) {
             String name = spec, desc = null;
             int p = spec.indexOf('(');
@@ -283,7 +286,7 @@ public final class LinkCheck {
             List<MethodModel> found = new ArrayList<>();
             for (var mm : tm.methods())
                 if (mm.methodName().equalsString(name) && (desc == null || mm.methodType().equalsString(desc))) found.add(mm);
-            if (found.isEmpty()) { problems.add("MIXIN METHOD    " + simple(t) + "." + spec + " is missing  (" + where + ")"); continue; }
+            if (found.isEmpty()) { missing.add(spec); continue; }
             for (var at : ats) {
                 String kind = stringValue(at, "value");
                 String tgt = stringValue(at, "target");
@@ -293,6 +296,8 @@ public final class LinkCheck {
                 if (!hit) problems.add("MIXIN AT        " + simple(t) + "." + spec + " no longer contains " + tgt + "  (" + where + ")");
             }
         }
+        if (missing.size() == methods.size())
+            for (String spec : missing) problems.add("MIXIN METHOD    " + simple(t) + "." + spec + " is missing  (" + where + ")");
     }
 
     static boolean codeHits(CodeModel code, String tgt) {
