@@ -1590,7 +1590,7 @@ final class AbilitiesTest {
         assertEquals(0, callsTo(method,
                 "net/minecraft/world/entity/animal/happyghast/HappyGhast",
                 "getSelfAndPassengers").size());
-        assertEquals(1, callsTo(method, "net/minecraft/world/entity/EntityType", "getSpawnAABB").size());
+        assertEquals(1, callsTo(method, "xyz/pyrehaven/happyartillery/Abilities", "fireballBounds").size());
         assertEquals(1, callsTo(method, "xyz/pyrehaven/happyartillery/Abilities", "launch").size());
         assertEquals(1, callsTo(method, "java/util/Optional", "isEmpty").size());
         assertEquals(1, callsTo(method, "java/util/Optional", "get").size());
@@ -1668,7 +1668,7 @@ final class AbilitiesTest {
                 "net/minecraft/world/entity/animal/happyghast/HappyGhast",
                 "getBoundingBox").size());
         assertEquals(1, callsTo(method, "net/minecraft/world/phys/AABB", "getCenter").size());
-        assertEquals(1, callsTo(method, "net/minecraft/world/entity/EntityType", "getSpawnAABB").size());
+        assertEquals(1, callsTo(method, "xyz/pyrehaven/happyartillery/Abilities", "fireballBounds").size());
         assertEquals(1, callsTo(method,
                 "xyz/pyrehaven/happyartillery/Abilities", "launch").size());
         assertEquals(1, callsTo(method, "java/util/Optional", "isEmpty").size());
