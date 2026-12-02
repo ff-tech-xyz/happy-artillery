@@ -13,6 +13,11 @@ FABRIC_API = {  # Fabric API build per Minecraft version (from the Gradle cache 
     "26.2": "0.161.0+26.2", "26.3": "0.168.0+26.3",
 }
 LOADER = "0.19.5"
+# Mixin writes every class it changed to .mixin.out/, which proves the hooks really applied.
+EXPORT = "-Dmixin.debug.export=true"
+HOOKED = ["net/minecraft/server/level/ServerPlayer", "net/minecraft/world/inventory/Slot",
+          "net/minecraft/world/item/component/BundleContents",
+          "net/minecraft/world/item/ProjectileWeaponItem", "net/minecraft/world/entity/player/Player"]
 
 def get(url, dest):
     if not os.path.exists(dest):
@@ -43,7 +48,7 @@ def prepare(loader, mc, mod_jar, port):
         get(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{LOADER}/{installer}/server/jar",
             os.path.join(d, "server.jar"))
         shutil.copy(fabric_api_jar(FABRIC_API[mc]), os.path.join(d, "mods"))
-        cmd = [JAVA, "-Xmx2G", "-jar", "server.jar", "nogui"]
+        cmd = [JAVA, "-Xmx2G", EXPORT, "-jar", "server.jar", "nogui"]
         label = f"Fabric Loader {LOADER}, Fabric API {FABRIC_API[mc]}"
     else:
         nf = neoforge_version(mc)
@@ -55,7 +60,7 @@ def prepare(loader, mc, mod_jar, port):
         if r.returncode != 0:
             return None, None, "NeoForge installer failed: " + r.stdout[-500:] + r.stderr[-500:]
         args = os.path.join(d, "libraries", "net", "neoforged", "neoforge", nf, "unix_args.txt")
-        cmd = [JAVA, "-Xmx2G", "@" + args, "nogui"]
+        cmd = [JAVA, "-Xmx2G", EXPORT, "@" + args, "nogui"]
         label = f"NeoForge {nf}"
     shutil.copy(mod_jar, os.path.join(d, "mods"))
     open(os.path.join(d, "eula.txt"), "w").write("eula=true\n")
@@ -97,6 +102,9 @@ def run(loader, mc, mod_jar, port):
         "clean stop": p.returncode == 0,
         "no mod errors": not re.search(r"(?i)(mixin apply failed|InvalidInjectionException|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IncompatibleClassChangeError|Exception in server tick loop|happy.?artillery.*(error|exception)|(error|exception).*happy.?artillery)", text),
     }
+    exported = os.path.join(d, ".mixin.out", "class")
+    missing = [c.rsplit("/", 1)[1] for c in HOOKED if not os.path.exists(os.path.join(exported, c + ".class"))]
+    checks["hooks applied" + (" (missing " + ", ".join(missing) + ")" if missing else "")] = not missing
     failed = [k for k, v in checks.items() if not v]
     return ("PASS" if not failed else "FAIL: " + ", ".join(failed)), label
 
