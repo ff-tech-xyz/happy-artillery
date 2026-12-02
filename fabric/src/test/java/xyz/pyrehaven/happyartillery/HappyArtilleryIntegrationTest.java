@@ -303,24 +303,34 @@ final class HappyArtilleryIntegrationTest {
 
     @Test
     void productBuildInputsUseDeployableHappyArtilleryIdentity() throws Exception {
-        String metadataBytes = Files.readString(Path.of("src/main/resources/fabric.mod.json"));
-        com.google.gson.JsonObject metadata = com.google.gson.JsonParser.parseString(metadataBytes)
-                .getAsJsonObject();
+        String metadataBytes = Files.readString(Path.of("fabric/src/main/resources/fabric.mod.json"));
+        String neoforgeBytes = Files.readString(
+                Path.of("neoforge/src/main/resources/META-INF/neoforge.mods.toml"));
+        String properties = Files.readString(Path.of("gradle.properties"));
         String buildBytes = Files.readString(Path.of("build.gradle"));
 
-        assertEquals("Happy Artillery", metadata.get("name").getAsString());
-        assertEquals("MIT", metadata.get("license").getAsString());
+        // Both loaders take their name, licence and id from gradle.properties.
+        assertTrue(properties.lines().anyMatch(line -> line.equals("mod_name=Happy Artillery")));
+        assertTrue(properties.lines().anyMatch(line -> line.equals("license=MIT")));
+        assertTrue(properties.lines().anyMatch(line -> line.equals("mod_id=happy-artillery")));
+        com.google.gson.JsonObject metadata = com.google.gson.JsonParser.parseString(metadataBytes)
+                .getAsJsonObject();
+        assertEquals("${mod_name}", metadata.get("name").getAsString());
+        assertEquals("${license}", metadata.get("license").getAsString());
+        assertTrue(neoforgeBytes.contains("displayName = \"${mod_name}\""));
+        assertTrue(neoforgeBytes.contains("license = \"${license}\""));
         String licenseSha256 = HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("LICENSE"))));
         assertEquals("98f340e5561c3bcf6ae17f6ebd5be1b5bc98ddbe49a666a0d02c8e6ff4a6d31b",
                 licenseSha256);
-        assertFalse(metadata.get("description").getAsString().toLowerCase().contains("structural"));
-        assertFalse(metadata.get("description").getAsString().toLowerCase().contains("no gameplay"));
+        String description = properties.lines().filter(line -> line.startsWith("description="))
+                .findFirst().orElseThrow().toLowerCase();
+        assertFalse(description.contains("structural"));
+        assertFalse(description.contains("no gameplay"));
         assertFalse(metadataBytes.toLowerCase().contains("non-deployable"));
         assertFalse(buildBytes.toLowerCase().contains("non-deployable"));
         assertEquals(1, buildBytes.lines()
-                .filter(line -> line.strip().equals(
-                        "archivesName = \"${project.archives_base_name}\""))
+                .filter(line -> line.strip().equals("archiveBaseName = mod_id"))
                 .count());
     }
 
@@ -333,7 +343,7 @@ final class HappyArtilleryIntegrationTest {
 
         assertAll(
                 () -> assertTrue(properties.lines().anyMatch(
-                        line -> line.equals("maven_group=xyz.pyrehaven"))),
+                        line -> line.equals("group=xyz.pyrehaven"))),
                 () -> assertFalse(features.contains(".hermes/plans")),
                 () -> assertFalse(migration.contains(".hermes/plans")),
                 () -> assertFalse(agents.contains("Slot.setChanged")),

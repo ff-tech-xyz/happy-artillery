@@ -24,6 +24,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     failOnNoDiscoveredTests = true
+    // Tests read the repository's docs and build files by their repo-root paths.
+    workingDir = rootProject.projectDir
 }
 
 jar {
