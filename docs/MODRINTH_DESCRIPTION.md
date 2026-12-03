@@ -45,15 +45,17 @@ For example, set `shotCooldownSeconds` under `fire` to `0.5` for half a second b
 
 This also works as a complete config; omitted settings use their defaults. Save it as valid JSON without comments, then run `/ha reload` as an operator. Invalid settings leave the previous configuration active.
 
-See the [configuration guide](https://github.com/ff-tech-xyz/happy-artillery/blob/fix/1.2.1.1/docs/CONFIGURATION.md) for control rules, terrain damage and upgrades, or the [annotated settings reference](https://github.com/ff-tech-xyz/happy-artillery/blob/main/docs/happy-artillery-config.jsonc) for every option and default.
+See the [configuration guide](https://github.com/ff-tech-xyz/happy-artillery/blob/main/docs/CONFIGURATION.md) for control rules, terrain damage and upgrades, or the [annotated settings reference](https://github.com/ff-tech-xyz/happy-artillery/blob/main/docs/happy-artillery-config.jsonc) for every option and default.
 
 ## Installation
 
-For **Minecraft 26.3**, use Happy Artillery **1.2.1.1**, **Fabric Loader 0.19.5+**, **Fabric API** and **Java 25+**. For Minecraft **26.2**, use **1.2.0**.
+Happy Artillery **1.3.0** is one JAR that works on **Fabric** and **NeoForge**, for every Minecraft version from **26.1** to **26.3**, with **Java 25+**.
 
-- **Multiplayer:** install Happy Artillery and Fabric API in the server's `mods` folder.
-- **Single-player:** install both in your Fabric client's `mods` folder.
+- **Fabric:** Fabric Loader **0.19.5+** and **Fabric API**.
+- **NeoForge:** NeoForge **26.1.0.19-beta** or newer for your Minecraft version. Nothing else is needed.
+- **Multiplayer:** install it in the server's `mods` folder (plus Fabric API on Fabric).
+- **Single-player:** install it in your client's `mods` folder (plus Fabric API on Fabric).
 
-**Upgrading?** Remove the old JAR first. See the [upgrade notes](https://github.com/ff-tech-xyz/happy-artillery/blob/fix/1.2.1.1/docs/CONFIGURATION.md#upgrading-from-11x) for config migration.
+**Upgrading?** Remove the old JAR first. See the [upgrade notes](https://github.com/ff-tech-xyz/happy-artillery/blob/main/docs/CONFIGURATION.md#upgrading-from-11x) for config migration.
 
 [Source](https://github.com/ff-tech-xyz/happy-artillery) · [Report an issue](https://github.com/ff-tech-xyz/happy-artillery/issues) · [Discord](https://discord.gg/tZ6Hx2ETA3) · [PyreHaven](https://pyrehaven.xyz)
