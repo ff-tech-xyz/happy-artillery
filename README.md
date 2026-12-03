@@ -55,10 +55,12 @@ See the [configuration guide](docs/CONFIGURATION.md) for control rules, terrain 
 
 ## Installation
 
-For **Minecraft 26.3**, use Happy Artillery **1.2.1.1**, **Fabric Loader 0.19.5+**, **Fabric API** and **Java 25+**. For Minecraft **26.2**, use **1.2.0**.
+Happy Artillery **1.3.0** is one JAR that works on **Fabric** and **NeoForge**, for every Minecraft version from **26.1** to **26.3**, with **Java 25+**.
 
-- **Multiplayer:** install Happy Artillery and Fabric API in the server's `mods` folder.
-- **Single-player:** install both in your Fabric client's `mods` folder.
+- **Fabric:** Fabric Loader **0.19.5+** and **Fabric API**.
+- **NeoForge:** NeoForge **26.1.0.19-beta** or newer for your Minecraft version. Nothing else is needed.
+- **Multiplayer:** install it in the server's `mods` folder (plus Fabric API on Fabric).
+- **Single-player:** install it in your client's `mods` folder (plus Fabric API on Fabric).
 
 **Upgrading?** Remove the old JAR first. See the [upgrade notes](docs/CONFIGURATION.md#upgrading-from-11x) for config migration.
 

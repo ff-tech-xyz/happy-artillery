@@ -1,102 +1,70 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+    id 'java-base'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version '2.0.149' apply false
 }
 
-version = project.mod_version
-group = project.maven_group
+// One jar that loads on both Fabric and NeoForge (same approach as 3rdVive and Who Stopped The Music).
+// Minecraft 26.x isn't obfuscated, so both loaders see the same class names and the
+// shared code compiled for each side is the same. Each loader only reads its own
+// metadata (fabric.mod.json / META-INF/neoforge.mods.toml), its own nested jars
+// (META-INF/jars / META-INF/jarjar) and its own entry class.
+tasks.register('mergedJar', Jar) {
+    group = 'build'
+    description = 'Builds happy-artillery-<version>.jar that works on Fabric and NeoForge, Minecraft 26.1 to 26.3.'
+    def fabricJar = project(':fabric').tasks.named('jar')
+    def neoJar = project(':neoforge').tasks.named('jar')
+    dependsOn(fabricJar, neoJar)
 
-base {
-	archivesName = "${project.archives_base_name}"
+    archiveBaseName = mod_id
+    archiveVersion = version
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from({ zipTree(fabricJar.get().archiveFile) }) { exclude 'META-INF/MANIFEST.MF' }
+    from({ zipTree(neoJar.get().archiveFile) }) { exclude 'META-INF/MANIFEST.MF' }
+
+    // Fabric's manifest is a superset of NeoForge's (it adds Fabric-Mapping-Namespace etc.), so copy it.
+    doFirst {
+        def jf = new java.util.jar.JarFile(fabricJar.get().archiveFile.get().asFile)
+        try {
+            jf.manifest.mainAttributes.each { k, v -> manifest.attributes((k.toString()): v.toString()) }
+        } finally {
+            jf.close()
+        }
+        manifest.attributes('Implementation-Title': mod_name, 'Supported-Minecraft': supported_minecraft)
+    }
 }
 
-repositories {
-	mavenCentral()
+tasks.named('build') {
+    dependsOn('mergedJar')
 }
 
-loom {
-	mods {
-		"happy-artillery" {
-			sourceSet sourceSets.main
-		}
-	}
+// Checks the merged jar against every supported Minecraft version's official client jar.
+// Pass -PmcJars=<folder with 26.1.jar, 26.1.1.jar, ...>.
+tasks.register('linkCheck') {
+    group = 'verification'
+    description = 'Proves the merged jar only uses game code that exists in every supported Minecraft version.'
+    dependsOn('mergedJar')
+    def jarFile = tasks.named('mergedJar').flatMap { it.archiveFile }
+    def folder = providers.gradleProperty('mcJars')
+    def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
+    doLast {
+        if (!folder.isPresent()) throw new GradleException('Pass -PmcJars=<folder with the official client jars>')
+        def dir = file(folder.get())
+        def ref = new File(dir, "${minecraft_version}.jar")
+        def failed = []
+        supported_minecraft.split(',').each { mc ->
+            def out = new ByteArrayOutputStream()
+            def result = providers.exec {
+                executable = launcher.get().executablePath.asFile
+                args(rootProject.file('tools/LinkCheck.java').path, '--ref', ref.path,
+                        '--target', new File(dir, "${mc}.jar").path, '--mod', jarFile.get().asFile.path)
+                ignoreExitValue = true
+            }
+            println "== Minecraft ${mc}\n" + result.standardOutput.asText.get()
+            if (result.result.get().exitValue != 0) failed << mc
+        }
+        if (failed) throw new GradleException("Doesn't link on: ${failed.join(', ')}")
+    }
 }
-
-dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	localRuntime "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	// Compile only against the APIs used here; local runs retain the full Fabric API.
-	compileOnly("net.fabricmc.fabric-api:fabric-command-api-v2:3.1.2+fcdff87f5d") { transitive = false }
-	compileOnly("net.fabricmc.fabric-api:fabric-events-interaction-v0:5.3.6+3434d6d95d") { transitive = false }
-	compileOnly("net.fabricmc.fabric-api:fabric-lifecycle-events-v1:4.1.9+ffef5f675d") { transitive = false }
-	compileOnly("net.fabricmc.fabric-api:fabric-networking-api-v1:6.3.8+fcdff87f5d") { transitive = false }
-	compileOnly("net.fabricmc.fabric-api:fabric-api-base:2.0.6+fcdff87f5d") { transitive = false }
-	compileOnly("net.fabricmc.fabric-api:fabric-data-attachment-api-v1:2.2.30+3434d6d95d") { transitive = false }
-
-	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
-	testImplementation "net.fabricmc.fabric-api:fabric-data-attachment-api-v1:2.2.30+3434d6d95d"
-	testImplementation "org.junit.jupiter:junit-jupiter:5.12.2"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
-	testRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-def resourceVersion = project.version
-processResources {
-	inputs.property "version", resourceVersion
-
-	filesMatching("fabric.mod.json") {
-		expand "version": resourceVersion
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-tasks.named('test') {
-	useJUnitPlatform()
-}
-
-tasks.named('check') {
-	dependsOn tasks.named('test')
-}
-
-java {
-	toolchain.languageVersion = JavaLanguageVersion.of(25)
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-def licenseArchiveSuffix = project.archives_base_name
-jar {
-	inputs.property "archivesName", project.base.archivesName
-
-	from("LICENSE") {
-		rename { "${it}_${licenseArchiveSuffix}"}
-	}
-
-	manifest {
-		attributes(
-			'Environment': 'universal'
-		)
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			from components.java
-		}
-	}
-
-	repositories {
-		// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-		mavenLocal()
-	}
-}
-
