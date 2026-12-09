@@ -3,6 +3,8 @@ package xyz.pyrehaven.happyartillery;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -267,7 +269,8 @@ public final class HappyArtillery {
     /** Adds /ha reload. Called by the loader's command-registration event. */
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, Path configPath) {
         dispatcher.register(Commands.literal("ha")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                // Commands.LEVEL_GAMEMASTERS moved in 26.4; this is its value in every supported version.
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("reload")
                         .executes(context -> executeReload(configPath,
                                 new CommandSourceReloadFeedback(context.getSource())))));

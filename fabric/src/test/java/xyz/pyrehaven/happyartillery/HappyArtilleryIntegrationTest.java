@@ -621,8 +621,12 @@ final class HappyArtilleryIntegrationTest {
                         "LDC ha",
                         "INVOKESTATIC net/minecraft/commands/Commands.literal"
                                 + "(Ljava/lang/String;)Lcom/mojang/brigadier/builder/LiteralArgumentBuilder;",
-                        "GETSTATIC net/minecraft/commands/Commands.LEVEL_GAMEMASTERS"
-                                + " Lnet/minecraft/server/permissions/PermissionCheck;",
+                        "NEW net/minecraft/server/permissions/PermissionCheck$Require",
+                        "DUP",
+                        "GETSTATIC net/minecraft/server/permissions/Permissions.COMMANDS_GAMEMASTER"
+                                + " Lnet/minecraft/server/permissions/Permission;",
+                        "INVOKESPECIAL net/minecraft/server/permissions/PermissionCheck$Require.<init>"
+                                + "(Lnet/minecraft/server/permissions/Permission;)V",
                         "INVOKESTATIC net/minecraft/commands/Commands.hasPermission"
                                 + "(Lnet/minecraft/server/permissions/PermissionCheck;)"
                                 + "Lnet/minecraft/server/permissions/PermissionProviderCheck;",
@@ -1187,6 +1191,9 @@ final class HappyArtilleryIntegrationTest {
                 case Opcodes.INVOKESTATIC -> "INVOKESTATIC";
                 case Opcodes.GETSTATIC -> "GETSTATIC";
                 case Opcodes.INVOKEVIRTUAL -> "INVOKEVIRTUAL";
+                case Opcodes.NEW -> "NEW";
+                case Opcodes.DUP -> "DUP";
+                case Opcodes.INVOKESPECIAL -> "INVOKESPECIAL";
                 case Opcodes.CHECKCAST -> "CHECKCAST";
                 case Opcodes.INVOKEDYNAMIC -> "INVOKEDYNAMIC";
                 case Opcodes.POP -> "POP";
