@@ -263,7 +263,7 @@ public final class Controls {
         }
         List<ItemStack> sanitizedContents = new ArrayList<>();
         boolean changed = false;
-        // items() exists in every supported version (itemCopies() is 26.3-only).
+        // items() exists in every supported version (itemCopies() is 26.3+ only).
         for (ItemStack contained : contents.items().stream().map(ItemStackTemplate::create).toList()) {
             if (Components.marker(contained).marker().isPresent()) {
                 changed = true;

@@ -1,6 +1,6 @@
 # Happy Artillery 1.3.0 Structure
 
-One jar for Fabric and NeoForge, Minecraft 26.1 to 26.3. The annotated tree is the complete
+One jar for Fabric and NeoForge, Minecraft 26.1 to 26.4. The annotated tree is the complete
 source-controlled shape. Gameplay lives in `common/` and only uses vanilla Minecraft, compiled once
 against 26.3. `fabric/` and `neoforge/` hold only each loader's start-up, event wiring and
 saved-state storage. The root build merges both loader jars into one file, and
@@ -84,7 +84,7 @@ happy-artillery/
 │       │   │       # Fabric data attachments for GhastState/RiderState under the 1.2 ids, so existing
 │       │   │       # Fabric worlds keep their saved heat, cooldowns and rider state.
 │       │   └── resources/fabric.mod.json
-│       │       # Fabric identity, 26.1–26.3 range, entrypoint, mixins, version, and icon.
+│       │       # Fabric identity, 26.1–26.4 range, entrypoint, mixins, version, and icon.
 │       └── test/java/xyz/pyrehaven/happyartillery/
 │           ├── ConfigTest.java
 │           │   # Config defaults, individual overrides, removed/unknown-key rejection, validation,
@@ -122,7 +122,7 @@ happy-artillery/
 │       │   └── NeoForgeSavedState.java
 │       │       # NeoForge data attachments for GhastState/RiderState.
 │       └── resources/META-INF/neoforge.mods.toml
-│           # NeoForge identity, 26.1–26.3 range, server-side-only display test, and mixins.
+│           # NeoForge identity, 26.1–26.4 range, server-side-only display test, and mixins.
 ├── build-logic/
 │   ├── build.gradle
 │   │   # Groovy convention-plugin build.

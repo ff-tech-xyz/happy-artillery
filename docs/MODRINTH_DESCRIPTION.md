@@ -49,9 +49,9 @@ See the [configuration guide](https://github.com/ff-tech-xyz/happy-artillery/blo
 
 ## Installation
 
-Happy Artillery **1.3.0** is one JAR that works on **Fabric** and **NeoForge**, for every Minecraft version from **26.1** to **26.3**, with **Java 25+**.
+Happy Artillery **1.3.0** is one JAR that works on **Fabric** and **NeoForge**, for every Minecraft version from **26.1** to **26.4**, with **Java 25+**.
 
-- **Fabric:** Fabric Loader **0.19.5+** and **Fabric API**.
+- **Fabric:** Fabric Loader **0.19.5+** and **Fabric API** (Fabric API for 26.4 needs Loader **0.20.0+**).
 - **NeoForge:** NeoForge **26.1.0.19-beta** or newer for your Minecraft version. Nothing else is needed.
 - **Multiplayer:** install it in the server's `mods` folder (plus Fabric API on Fabric).
 - **Single-player:** install it in your client's `mods` folder (plus Fabric API on Fabric).
