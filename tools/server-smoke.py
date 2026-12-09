@@ -10,9 +10,12 @@ JAVA = "/usr/lib/jvm/java-25-openjdk-amd64/bin/java"
 ROOT = os.path.join(HOME, "claude-builds", "smoke")
 FABRIC_API = {  # Fabric API build per Minecraft version (from the Gradle cache / Modrinth)
     "26.1": "0.145.1+26.1", "26.1.1": "0.145.1+26.1", "26.1.2": "0.155.3+26.1.2",
-    "26.2": "0.161.0+26.2", "26.3": "0.168.0+26.3",
+    "26.2": "0.161.0+26.2", "26.3": "0.168.0+26.3", "26.4": "0.169.2+26.4",
 }
-LOADER = "0.19.5"
+LOADERS = {  # Fabric Loader per Minecraft version (Fabric API for 26.4 needs Loader >=0.20.0)
+    "26.1": "0.19.5", "26.1.1": "0.19.5", "26.1.2": "0.19.5", "26.2": "0.19.5", "26.3": "0.19.5",
+    "26.4": "0.20.1",
+}
 # Mixin writes every class it changed to .mixin.out/, which proves the hooks really applied.
 EXPORT = "-Dmixin.debug.export=true"
 HOOKED = ["net/minecraft/server/level/ServerPlayer", "net/minecraft/world/inventory/Slot",
@@ -45,11 +48,11 @@ def prepare(loader, mc, mod_jar, port):
     os.makedirs(os.path.join(d, "mods"))
     if loader == "fabric":
         installer = json.load(urllib.request.urlopen("https://meta.fabricmc.net/v2/versions/installer"))[0]["version"]
-        get(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{LOADER}/{installer}/server/jar",
+        get(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{LOADERS[mc]}/{installer}/server/jar",
             os.path.join(d, "server.jar"))
         shutil.copy(fabric_api_jar(FABRIC_API[mc]), os.path.join(d, "mods"))
         cmd = [JAVA, "-Xmx2G", EXPORT, "-jar", "server.jar", "nogui"]
-        label = f"Fabric Loader {LOADER}, Fabric API {FABRIC_API[mc]}"
+        label = f"Fabric Loader {LOADERS[mc]}, Fabric API {FABRIC_API[mc]}"
     else:
         nf = neoforge_version(mc)
         if nf is None:
@@ -114,7 +117,7 @@ def run(loader, mc, mod_jar, port):
 if __name__ == "__main__":
     os.makedirs(ROOT, exist_ok=True)
     jar = os.path.abspath(sys.argv[1])
-    targets = sys.argv[2:] or [f"{l}:{m}" for l in ("fabric", "neoforge") for m in ("26.1", "26.1.1", "26.1.2", "26.2", "26.3")]
+    targets = sys.argv[2:] or [f"{l}:{m}" for l in ("fabric", "neoforge") for m in ("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4")]
     port = 25700
     for t in targets:
         loader, mc = t.split(":")
