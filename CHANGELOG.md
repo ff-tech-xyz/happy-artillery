@@ -1,11 +1,15 @@
 # Changelog
 
+## [1.3.1] - Unreleased
+
+- The same JAR now also runs on Minecraft 26.4, so it covers every version from 26.1 to 26.4. On 26.4, Fabric API needs Fabric Loader 0.20.0 or newer.
+
 ## [1.3.0] - Unreleased
 
 ### Compatibility
 
 - One JAR now works on both Fabric and NeoForge.
-- Works on every Minecraft version from `26.1` to `26.4` (26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4), with Java 25 or newer.
+- Works on every Minecraft version from `26.1` to `26.3` (26.1, 26.1.1, 26.1.2, 26.2 and 26.3), with Java 25 or newer.
 - Fabric needs Fabric Loader `0.19.5` or newer and Fabric API. NeoForge needs `26.1.0.19-beta` or newer.
 - Fabric worlds from earlier versions keep their saved heat, cooldowns and rider state.
 - Still server-side: players can join with an unmodded Java client on either loader.
