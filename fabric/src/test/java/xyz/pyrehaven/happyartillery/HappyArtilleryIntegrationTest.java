@@ -301,6 +301,33 @@ final class HappyArtilleryIntegrationTest {
         }
     }
 
+    /**
+     * NeoForge 26.1 to 26.1.2 split Fabric's single UseEntityCallback in two: EntityInteractSpecific
+     * (the click "at a position", which armor stands act on) and EntityInteract. Both must reach the same
+     * handler with the same cancel rule, or a control item can be put on an armor stand with arms. 26.2+
+     * dropped the Specific event, so it is looked up by name. The NeoForge classes aren't on this
+     * module's classpath, so this reads the source.
+     */
+    @Test
+    void neoForgeListensToBothEntityClickEventsWithTheFabricRule() throws IOException {
+        String source = Files.readString(Path.of(
+                "neoforge/src/main/java/xyz/pyrehaven/happyartillery/neoforge/HappyArtilleryNeoForge.java"));
+        String direct = source.substring(source.indexOf("public void registerUseEntity()"));
+        direct = direct.substring(0, direct.indexOf("private void listenToEntityInteractSpecific()"));
+        assertTrue(direct.contains("listen(PlayerInteractEvent.EntityInteract.class, event -> cancelUnlessPass(event,"));
+        assertTrue(direct.contains("HappyArtillery.onUseEntity(event.getEntity(), event.getHand(), event.getTarget())"));
+        assertTrue(direct.contains("event::setCancellationResult"));
+        assertTrue(direct.contains("listenToEntityInteractSpecific();"));
+
+        String specific = source.substring(source.indexOf("private void listenToEntityInteractSpecific()"));
+        specific = specific.substring(0, specific.indexOf("public void registerGhastLoad()"));
+        assertTrue(specific.contains("\"$EntityInteractSpecific\""));
+        assertTrue(specific.contains("catch (ReflectiveOperationException absent)"), "absent on 26.2+ must be skipped");
+        assertTrue(specific.contains("HappyArtillery.onUseEntity(event.getEntity(), event.getHand(), target)"));
+        assertTrue(specific.contains("cancelUnlessPass((ICancellableEvent) event,"));
+        assertTrue(specific.contains("setResult.invoke(event, result)"));
+    }
+
     @Test
     void productBuildInputsUseDeployableHappyArtilleryIdentity() throws Exception {
         String metadataBytes = Files.readString(Path.of("fabric/src/main/resources/fabric.mod.json"));
