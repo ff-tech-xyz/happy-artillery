@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -268,6 +269,8 @@ final class ControlsTest {
         assertEquals("Cry Control", cry.getHoverName().getString());
         assertTrue(first.hasFoil());
         assertNotNull(first.get(DataComponents.CONSUMABLE));
+        // Compiled against 26.3, so the silent hold-use resolves to the intentionally-empty sound.
+        assertEquals(SoundEvents.EMPTY, first.get(DataComponents.CONSUMABLE).sound().value());
         assertFalse(cry.has(DataComponents.CONSUMABLE));
     }
 

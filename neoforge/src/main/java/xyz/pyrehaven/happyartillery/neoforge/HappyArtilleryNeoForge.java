@@ -55,6 +55,51 @@ public final class HappyArtilleryNeoForge {
             listen(PlayerInteractEvent.EntityInteract.class, event -> cancelUnlessPass(event,
                     HappyArtillery.onUseEntity(event.getEntity(), event.getHand(), event.getTarget()),
                     event::setCancellationResult));
+            listenToEntityInteractSpecific();
+        }
+
+        /**
+         * NeoForge 26.1 to 26.1.2 also report the "click at a position" (armor stands act on it) as
+         * PlayerInteractEvent.EntityInteractSpecific, before EntityInteract. Fabric's UseEntityCallback
+         * covers both, so this does the same. NeoForge 26.2 and later removed that event (EntityInteract
+         * carries the position), and the jar is built against 26.3, so it is found by name at start-up
+         * and skipped when absent. A second event in the same tick is a harmless repeat: Controls
+         * only counts one control click per tick, exactly as when Fabric fires both of its clicks.
+         */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private void listenToEntityInteractSpecific() {
+            Class<?> type;
+            java.lang.invoke.MethodHandle getTarget;
+            java.lang.invoke.MethodHandle setResult;
+            try {
+                type = Class.forName(PlayerInteractEvent.class.getName() + "$EntityInteractSpecific");
+                var lookup = java.lang.invoke.MethodHandles.publicLookup();
+                getTarget = lookup.findVirtual(type, "getTarget",
+                        java.lang.invoke.MethodType.methodType(net.minecraft.world.entity.Entity.class));
+                setResult = lookup.findVirtual(type, "setCancellationResult",
+                        java.lang.invoke.MethodType.methodType(void.class, InteractionResult.class));
+            } catch (ReflectiveOperationException absent) {
+                return; // NeoForge 26.2 or later: EntityInteract already covers it.
+            }
+            Consumer<PlayerInteractEvent> listener = event -> {
+                try {
+                    var target = (net.minecraft.world.entity.Entity) getTarget.invoke(event);
+                    cancelUnlessPass((ICancellableEvent) event,
+                            HappyArtillery.onUseEntity(event.getEntity(), event.getHand(), target),
+                            result -> {
+                                try {
+                                    setResult.invoke(event, result);
+                                } catch (Throwable failure) {
+                                    throw new IllegalStateException(failure);
+                                }
+                            });
+                } catch (RuntimeException | Error failure) {
+                    throw failure;
+                } catch (Throwable failure) {
+                    throw new IllegalStateException(failure);
+                }
+            };
+            gameBus.addListener((Class) type, (Consumer) listener);
         }
 
         @Override

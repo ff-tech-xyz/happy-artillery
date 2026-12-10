@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,6 +24,9 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.Consumable;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -41,14 +45,35 @@ public final class Controls {
     private static final int HOTBAR_END = 8;
     private static final int MAIN_END = 35;
     private static final int OFFHAND = 40;
-    private static final Consumable HOLD_USE = Consumable.builder()
+    private static final Consumable HOLD_USE = silent(Consumable.builder()
             .consumeSeconds(Float.MAX_VALUE)
-            .animation(ItemUseAnimation.NONE)
-            .sound(Holder.direct(SoundEvents.EMPTY))
+            .animation(ItemUseAnimation.NONE))
             .hasConsumeParticles(false)
             .build();
 
     private Controls() {
+    }
+
+    /**
+     * Makes the hold-use consumable silent on every supported version: 26.4 has Builder.noSound()
+     * and removed SoundEvents.EMPTY, while 26.1-26.3 only have the intentionally-empty sound.
+     */
+    private static Consumable.Builder silent(Consumable.Builder builder) {
+        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+        try {
+            MethodHandle noSound;
+            try {
+                noSound = lookup.findVirtual(Consumable.Builder.class, "noSound",
+                        MethodType.methodType(Consumable.Builder.class));
+            } catch (NoSuchMethodException olderThan264) {
+                SoundEvent empty = (SoundEvent) lookup.findStaticGetter(
+                        SoundEvents.class, "EMPTY", SoundEvent.class).invoke();
+                return builder.sound(Holder.direct(empty));
+            }
+            return (Consumable.Builder) noSound.invoke(builder);
+        } catch (Throwable failure) {
+            throw new IllegalStateException("No silent consumable sound on this Minecraft version", failure);
+        }
     }
 
     private static ItemStack fireControl(Config.Controls settings, UUID ownerId, UUID rideId) {
@@ -238,7 +263,7 @@ public final class Controls {
         }
         List<ItemStack> sanitizedContents = new ArrayList<>();
         boolean changed = false;
-        // items() exists in every supported version (itemCopies() is 26.3-only).
+        // items() exists in every supported version (itemCopies() is 26.3+ only).
         for (ItemStack contained : contents.items().stream().map(ItemStackTemplate::create).toList()) {
             if (Components.marker(contained).marker().isPresent()) {
                 changed = true;

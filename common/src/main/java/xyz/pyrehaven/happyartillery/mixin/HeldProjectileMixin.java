@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 /**
  * Wraps (rather than redirects) the ammo test: a wrap reads the same on every MixinExtras
- * version that Fabric and NeoForge 26.1-26.3 ship, and stacks with other mods' wraps.
+ * version that Fabric and NeoForge 26.1-26.4 ship, and stacks with other mods' wraps.
  */
 @Mixin(ProjectileWeaponItem.class)
 abstract class HeldProjectileMixin {

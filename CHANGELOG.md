@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.1] - Unreleased
+
+- The same JAR now also runs on Minecraft 26.4, so it covers every version from 26.1 to 26.4. On 26.4, Fabric API needs Fabric Loader 0.20.0 or newer.
+
 ## [1.3.0] - Unreleased
 
 ### Compatibility
