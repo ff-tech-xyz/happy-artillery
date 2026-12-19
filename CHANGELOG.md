@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.2] - Unreleased
+
+- Verified and updated for Minecraft 26.4.1 (single JAR covers 26.1 through 26.4.1) with Fabric Loader 0.20.1, Fabric API 0.170.0+26.4.1, and NeoForge 26.4.1.3-beta.
+
 ## [1.3.1] - Unreleased
 
 - The same JAR now also runs on Minecraft 26.4, so it covers every version from 26.1 to 26.4. On 26.4, Fabric API needs Fabric Loader 0.20.0 or newer.
